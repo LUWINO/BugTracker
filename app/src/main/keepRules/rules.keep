@@ -10,3 +10,5 @@
 #-keepclassmembers class fqcn.of.javascript.interface.for.webview {
 #   public *;
 #}
+# Gson maps JSON onto these classes by reflection.
+-keep class com.example.bugtracker.data.remote.IssueDto { *; }
