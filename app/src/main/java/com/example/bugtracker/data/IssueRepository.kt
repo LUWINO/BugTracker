@@ -78,7 +78,12 @@ class IssueRepository(
             val outcome = if (issue.syncState == SyncState.DELETED) {
                 safeApiCall {
                     val response = api.deleteIssue(issue.id)
-                    if (!response.isSuccessful) throw HttpException(response)
+                    // 404 means the server never had this issue (created and deleted
+                    // while offline) or another device already deleted it. Either way
+                    // the goal is reached, so it must not be treated as a failure.
+                    if (!response.isSuccessful && response.code() != HTTP_NOT_FOUND) {
+                        throw HttpException(response)
+                    }
                 }
             } else {
                 safeApiCall { api.putIssue(issue.id, issue.toDto()) }
@@ -125,4 +130,8 @@ class IssueRepository(
         }
 
     private fun now() = System.currentTimeMillis()
+
+    private companion object {
+        const val HTTP_NOT_FOUND = 404
+    }
 }
